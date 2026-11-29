@@ -15,17 +15,6 @@
 - 데스크톱: `→` / `Space` 길게 = 밀기, `←` `→` = 걷기, `E` / `Space` 길게 = 함께 밀기
 - 모바일: 화면 아래 ◀ ▶ 버튼, 낯선 이 옆에서는 ‘함께 밀기’ 버튼
 
-## GitHub Pages로 배포하기
-1. GitHub에서 새 저장소를 만든다 (예: `sisyphus`). Public으로 만든다.
-2. 이 폴더에서:
-   ```bash
-   git remote add origin https://github.com/<아이디>/sisyphus.git
-   git push -u origin main
-   ```
-3. 저장소 **Settings → Pages → Build and deployment**에서 Source를 `Deploy from a branch`, Branch를 `main` / `/ (root)`로 두고 Save.
-4. 1~2분 뒤 `https://<아이디>.github.io/sisyphus/` 에서 열린다.
-
-빌드 과정이 없는 정적 파일(`index.html`, `style.css`, `game.js`)이라 그대로 올리면 된다.
 
 ## 참고
 - 진행 상황(새긴 무늬, 주운 문장, 남긴 문장)은 각자 브라우저의 localStorage에 저장된다.
