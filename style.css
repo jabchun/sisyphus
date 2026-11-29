@@ -1,0 +1,227 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink: #2a211e;
+  --ink-shadow: rgba(255, 245, 230, .55);
+  --paper: #f3ede2;
+  --dark: #1b1716;
+  --accent: #c8553d;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--dark);
+  color: var(--paper);
+  font-family: 'Noto Serif KR', 'Nanum Myeongjo', serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
+.hidden { display: none !important; }
+
+button {
+  font: inherit;
+  cursor: pointer;
+  color: var(--paper);
+  background: rgba(20, 16, 15, .45);
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 999px;
+  padding: 8px 16px;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: transform .15s, background .2s;
+}
+button:active { transform: scale(.96); }
+button.primary { background: var(--dark); color: var(--paper); border-color: var(--dark); font-weight: 700; padding: 12px 26px; }
+button.ghost { background: transparent; color: inherit; border-color: currentColor; padding: 12px 20px; opacity: .8; }
+button.link { background: none; border: none; color: inherit; opacity: .55; text-decoration: underline; padding: 6px; font-size: 13px; }
+
+/* HUD */
+#hud {
+  position: fixed; top: 0; left: 0; right: 0;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 14px 18px;
+  font-size: 14px;
+  color: var(--ink);
+  text-shadow: 0 0 8px var(--ink-shadow);
+  pointer-events: none;
+  z-index: 5;
+}
+#hud .hud-btns { display: flex; gap: 8px; pointer-events: auto; }
+#hud b { font-size: 17px; }
+
+/* 화면 위 텍스트 */
+.chapter, .question, .hint {
+  position: fixed; left: 0; right: 0;
+  text-align: center;
+  pointer-events: none;
+  color: var(--ink);
+  text-shadow: 0 0 14px var(--ink-shadow), 0 0 3px var(--ink-shadow);
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  padding: 0 20px;
+  z-index: 4;
+}
+.chapter { top: 20%; }
+.chapter.show, .question.show, .hint.show { opacity: 1; }
+.ch-num { font-size: 14px; letter-spacing: .5em; opacity: .8; }
+.ch-title { font-size: clamp(34px, 6vw, 54px); font-weight: 700; margin: 4px 0 8px; letter-spacing: .1em; }
+.ch-sub { font-size: clamp(14px, 2vw, 18px); opacity: .9; }
+.question { top: 38%; font-size: clamp(22px, 4vw, 40px); font-weight: 700; }
+.hint {
+  bottom: 30px; left: 50%; right: auto;
+  transform: translateX(-50%);
+  width: max-content; max-width: 90vw;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(20, 16, 15, .55);
+  color: var(--paper); text-shadow: none;
+  font-size: 15px;
+  transition: opacity .5s;
+}
+body.is-touch .hint { bottom: 112px; }
+
+.toast {
+  position: fixed; top: 64px; left: 50%;
+  transform: translate(-50%, -12px);
+  width: max-content; max-width: min(560px, 90vw);
+  padding: 16px 24px;
+  border-radius: 14px;
+  background: rgba(20, 16, 15, .66);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--paper);
+  text-align: center;
+  line-height: 1.75;
+  font-size: 16px;
+  opacity: 0;
+  transition: opacity .8s, transform .8s;
+  pointer-events: none;
+  z-index: 6;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast span { display: block; margin-top: 6px; font-size: 12px; opacity: .7; }
+
+/* 터치 */
+.touch {
+  position: fixed; left: 0; right: 0; bottom: 22px;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 22px;
+  pointer-events: none;
+  z-index: 5;
+}
+.touch button {
+  pointer-events: auto;
+  width: 74px; height: 74px;
+  font-size: 24px;
+  touch-action: none;
+}
+.touch button.on { background: rgba(243, 237, 226, .5); }
+#t-help { width: auto; padding: 0 22px; font-size: 16px; height: 60px; background: rgba(200, 85, 61, .8); border-color: transparent; }
+
+/* 오버레이 */
+.overlay {
+  position: fixed; inset: 0;
+  display: none;
+  align-items: center; justify-content: center;
+  padding: 20px;
+  background: rgba(15, 12, 11, .7);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  z-index: 10;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.overlay.show { display: flex; }
+.panel {
+  width: 100%; max-width: 660px;
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  padding: 34px 32px;
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--dark);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
+  line-height: 1.7;
+}
+.center { text-align: center; }
+.eyebrow { font-size: 13px; letter-spacing: .3em; opacity: .6; margin-bottom: 6px; }
+h1 { font-size: 64px; letter-spacing: .3em; margin: 4px 0 14px; padding-left: .3em; }
+h2 { font-size: 26px; margin-bottom: 6px; }
+h3 { font-size: 19px; margin: 26px 0 4px; }
+.lead { font-size: 16px; margin-bottom: 20px; opacity: .85; }
+.small { font-size: 13px; opacity: .7; }
+.panel button.ghost { color: var(--dark); }
+
+.keys, .keys-touch { list-style: none; font-size: 14px; margin: 0 auto 26px; display: inline-block; text-align: left; opacity: .85; }
+.keys li { margin: 4px 0; }
+.keys-touch { display: none; }
+body.is-touch .keys { display: none; }
+body.is-touch .keys-touch { display: block; text-align: center; }
+kbd {
+  display: inline-block; min-width: 26px;
+  padding: 1px 7px; margin: 0 2px;
+  border: 1px solid rgba(0, 0, 0, .25); border-bottom-width: 3px; border-radius: 6px;
+  font-family: inherit; font-size: 12px; text-align: center;
+  background: #fff;
+}
+#continue-note { margin-top: 14px; }
+
+.row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 22px; }
+
+/* 꾸미기 */
+.custom-grid { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: start; }
+#preview { width: 240px; height: 240px; border-radius: 16px; background: radial-gradient(circle at 50% 40%, #e9e0cf, #cfc3ad); }
+.custom-form label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 6px; }
+.custom-form label:first-child { margin-top: 0; }
+.custom-form label span { font-weight: 400; opacity: .6; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatches button {
+  width: 32px; height: 32px; padding: 0;
+  border: 2px solid rgba(0, 0, 0, .15);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.swatches button.sel { outline: 3px solid var(--dark); outline-offset: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { background: #fff; color: var(--dark); border-color: rgba(0, 0, 0, .15); padding: 6px 14px; font-size: 14px; }
+.chips button.sel { background: var(--dark); color: var(--paper); }
+input, textarea {
+  width: 100%;
+  font: inherit; font-size: 15px;
+  padding: 9px 12px;
+  border: 1px solid rgba(0, 0, 0, .2); border-radius: 10px;
+  background: #fff; color: var(--dark);
+  resize: vertical;
+}
+input:focus, textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+
+/* 기록 */
+.journal-list { padding-left: 22px; margin-top: 14px; }
+.journal-list li { margin: 10px 0; }
+.journal-list li span { display: block; font-size: 12px; opacity: .6; }
+.journal-empty { opacity: .6; list-style: none; margin-left: -22px; }
+
+/* 멈춤 */
+blockquote { font-size: 18px; font-weight: 700; margin: 10px 0 18px; line-height: 1.8; }
+blockquote cite { display: block; font-size: 13px; font-weight: 400; font-style: normal; opacity: .6; margin-top: 6px; }
+.end-summary { display: flex; gap: 18px; align-items: center; padding: 16px; border-radius: 14px; background: rgba(0, 0, 0, .05); }
+.end-summary canvas { flex: none; width: 110px; height: 110px; }
+.fb label { display: block; font-size: 14px; margin-top: 12px; }
+.fb label input, .fb label textarea { margin-top: 4px; }
+
+@media (max-width: 620px) {
+  .panel { padding: 26px 20px; }
+  h1 { font-size: 48px; }
+  .custom-grid { grid-template-columns: 1fr; }
+  #preview { width: 160px; height: 160px; margin: 0 auto; display: block; }
+  .end-summary { flex-direction: column; text-align: center; }
+  #hud { font-size: 12px; padding: 10px 12px; }
+  #hud b { font-size: 14px; }
+  #hud button { padding: 6px 12px; font-size: 13px; }
+}
+
+#hud .stats { flex: 1; min-width: 0; }
+#hud .hud-btns { flex: none; }

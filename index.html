@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>바위 — 시지프의 언덕</title>
+<meta name="description" content="알베르 카뮈의 『시지프 신화』와 『페스트』를 바탕으로 한 짧은 체험형 게임">
+<meta property="og:title" content="바위 — 시지프의 언덕">
+<meta property="og:description" content="바위는 언제나 다시 굴러떨어진다. 그래도, 내려가는 길에는 무언가가 있다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='54' r='38' fill='%23857d73'/><path d='M28 50 Q50 30 72 50' stroke='%23edae49' stroke-width='7' fill='none' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="stats"><b id="st-cycle">0</b>번 올랐다 · <b id="st-found">0</b>개의 흔적 · <b id="st-helped">0</b>명과 함께</div>
+  <div class="hud-btns">
+    <button id="btn-journal">기록</button>
+    <button id="btn-stop">멈추기</button>
+  </div>
+</div>
+
+<div id="chapter" class="chapter"><div class="ch-num"></div><div class="ch-title"></div><div class="ch-sub"></div></div>
+<div id="question" class="question"></div>
+<div id="toast" class="toast"></div>
+<div id="hint" class="hint"></div>
+
+<div id="touch" class="touch hidden">
+  <button id="t-left" aria-label="왼쪽으로 걷기">◀</button>
+  <button id="t-help" class="hidden">함께 밀기</button>
+  <button id="t-right" aria-label="바위 밀기 / 오른쪽으로 걷기">▶</button>
+</div>
+
+<!-- 시작 -->
+<section id="intro" class="overlay show">
+  <div class="panel center">
+    <p class="eyebrow">알베르 카뮈 『시지프 신화』에서</p>
+    <h1>바위</h1>
+    <p class="lead">신들은 시지프에게 바위를 산꼭대기까지 굴려 올리는 형벌을 내렸다.<br>바위는 꼭대기에 닿자마자 제 무게로 다시 굴러떨어진다.</p>
+    <ul class="keys">
+      <li><kbd>→</kbd> 또는 <kbd>Space</kbd> 길게 — 바위 밀기</li>
+      <li><kbd>←</kbd> <kbd>→</kbd> — 걷기</li>
+      <li><kbd>E</kbd> 또는 <kbd>Space</kbd> 길게 — 다른 이의 바위를 함께 밀기</li>
+    </ul>
+    <p class="keys-touch">화면 아래 ◀ ▶ 버튼을 길게 눌러 움직입니다.</p>
+    <button id="btn-start" class="primary">산기슭으로</button>
+    <p class="small" id="continue-note"></p>
+  </div>
+</section>
+
+<!-- 상상: 바위 꾸미기 -->
+<section id="custom" class="overlay">
+  <div class="panel">
+    <p class="eyebrow">Ⅲ. 상상</p>
+    <h2>바위가 다시 발치에 있다</h2>
+    <p class="lead small">이번엔 무엇을 새길까. 한 번 새긴 무늬는 사라지지 않는다.</p>
+    <div class="custom-grid">
+      <canvas id="preview" width="240" height="240"></canvas>
+      <div class="custom-form">
+        <label>색</label>
+        <div id="colors" class="swatches"></div>
+        <label>무늬</label>
+        <div id="patterns" class="chips"></div>
+        <label for="rock-name">바위의 이름 <span>(선택)</span></label>
+        <input id="rock-name" maxlength="16" placeholder="예: 나의 바위">
+        <label for="my-line">다음에 이 길을 지날 나에게 남길 한 문장 <span>(선택)</span></label>
+        <input id="my-line" maxlength="60" placeholder="내려가는 길 어딘가에 새겨집니다">
+      </div>
+    </div>
+    <div class="row">
+      <button id="btn-skip" class="ghost">새기지 않고 밀기</button>
+      <button id="btn-carve" class="primary">새기고 다시 밀기</button>
+    </div>
+  </div>
+</section>
+
+<!-- 기록 -->
+<section id="journal" class="overlay">
+  <div class="panel">
+    <p class="eyebrow">기록</p>
+    <h2 id="journal-title">길 위에서 주운 문장들</h2>
+    <ol id="journal-list" class="journal-list"></ol>
+    <div class="row"><button id="btn-journal-close" class="primary">다시 길로</button></div>
+  </div>
+</section>
+
+<!-- 멈춤 / 소감 -->
+<section id="ending" class="overlay">
+  <div class="panel">
+    <p class="eyebrow">멈춤</p>
+    <blockquote>
+      “산꼭대기를 향한 투쟁, 그것만으로도 인간의 마음을 채우기에 충분하다.<br>행복한 시지프를 상상해야 한다.”
+      <cite>— 알베르 카뮈, 『시지프 신화』</cite>
+    </blockquote>
+    <div class="end-summary">
+      <canvas id="end-rock" width="150" height="150"></canvas>
+      <p id="end-stats"></p>
+    </div>
+
+    <h3>플레이 소감</h3>
+    <p class="small">짧게 답한 뒤 <b>소감 복사하기</b>를 눌러 메신저로 보내 주세요. (입력한 내용은 이 기기에만 저장됩니다)</p>
+    <form id="fb" class="fb" onsubmit="return false">
+      <label>이름 또는 별명<input name="who" maxlength="30"></label>
+      <label>1. 바위가 처음 굴러떨어졌을 때, 무엇을 느꼈나요?<textarea name="q1" rows="2"></textarea></label>
+      <label>2. 내려가는 길에서 기억에 남는 것이 있나요?<textarea name="q2" rows="2"></textarea></label>
+      <label>3. 바위에 무늬를 새기며 무슨 생각을 했나요?<textarea name="q3" rows="2"></textarea></label>
+      <label>4. 다른 이의 바위를 함께 밀 때 어땠나요?<textarea name="q4" rows="2"></textarea></label>
+      <label>5. 결국, 이 게임의 목표는 무엇이었다고 생각하나요?<textarea name="q5" rows="2"></textarea></label>
+    </form>
+    <div class="row">
+      <button id="btn-continue" class="ghost">계속 밀기</button>
+      <button id="btn-download" class="ghost">텍스트로 저장</button>
+      <button id="btn-copy" class="primary">소감 복사하기</button>
+    </div>
+    <p class="center"><button id="btn-reset" class="link">처음부터 다시 (기록 삭제)</button></p>
+  </div>
+</section>
+
+<script src="game.js"></script>
+</body>
+</html>
